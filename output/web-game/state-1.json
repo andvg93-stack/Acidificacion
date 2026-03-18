@@ -1,0 +1,19 @@
+{
+  "selectedScenario": "realista",
+  "running": true,
+  "status": "Simulando",
+  "progress": 0.419,
+  "values": {
+    "co2": 461,
+    "ph": 8.04,
+    "carbonate": 88,
+    "calcification": 86,
+    "reefHealth": 84,
+    "biodiversity": 86
+  },
+  "scene": {
+    "coordinateSystem": "SVG 960x560, origen en esquina superior izquierda, eje y hacia abajo",
+    "trajectory": "Presente → Futuro realista",
+    "note": "El exceso de H+ consume parte del CO₃²⁻ disponible. Se reduce la materia prima química necesaria para precipitar CaCO₃."
+  }
+}

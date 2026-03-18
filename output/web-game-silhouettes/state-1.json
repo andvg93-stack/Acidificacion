@@ -1,0 +1,19 @@
+{
+  "selectedScenario": "realista",
+  "running": true,
+  "status": "Simulando",
+  "progress": 0.152,
+  "values": {
+    "co2": 422,
+    "ph": 8.1,
+    "carbonate": 99,
+    "calcification": 99,
+    "reefHealth": 99,
+    "biodiversity": 99
+  },
+  "scene": {
+    "coordinateSystem": "SVG 960x560, origen en esquina superior izquierda, eje y hacia abajo",
+    "trajectory": "Presente → Futuro realista",
+    "note": "Más CO₂ aparece en la atmósfera y comienza a entrar al océano. La disolución inicial prepara la formación de ácido carbónico."
+  }
+}

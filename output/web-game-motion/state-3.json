@@ -1,0 +1,19 @@
+{
+  "selectedScenario": "realista",
+  "running": true,
+  "status": "Simulando",
+  "progress": 0.287,
+  "values": {
+    "co2": 433,
+    "ph": 8.08,
+    "carbonate": 96,
+    "calcification": 96,
+    "reefHealth": 95,
+    "biodiversity": 95
+  },
+  "scene": {
+    "coordinateSystem": "SVG 960x560, origen en esquina superior izquierda, eje y hacia abajo",
+    "trajectory": "Presente → Futuro realista",
+    "note": "El CO₂ disuelto se transforma en ácido carbónico y aumenta H+. El pH desciende de manera gradual en la columna de agua."
+  }
+}

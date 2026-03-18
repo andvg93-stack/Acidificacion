@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acidificación oceánica y arrecifes coralinos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-deep: #07192c;
+      --bg-mid: #0f3354;
+      --panel: rgba(8, 28, 48, 0.74);
+      --line: rgba(160, 213, 255, 0.18);
+      --text: #ecf8ff;
+      --muted: #b7d6ea;
+      --accent: #65d4ff;
+      --gold: #ffd889;
+      --danger: #ff7869;
+      --success: #6ee4b7;
+      --shadow: 0 24px 60px rgba(2, 8, 19, 0.35);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --font-body: "Aptos", "Segoe UI Variable", "Trebuchet MS", sans-serif;
+      --font-display: "Bahnschrift", "Aptos Display", "Segoe UI Variable", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(111, 194, 255, 0.16), transparent 30%),
+        radial-gradient(circle at top right, rgba(255, 212, 128, 0.14), transparent 24%),
+        linear-gradient(145deg, var(--bg-deep), #0c2742 45%, #0b1f36 100%);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    body {
+      padding: 16px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr) 272px;
+      gap: 12px;
+      min-height: calc(100vh - 32px);
+    }
+
+    .panel,
+    .scene-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+        var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel::before,
+    .scene-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), transparent 36%);
+      pointer-events: none;
+    }
+
+    .panel {
+      height: calc(100vh - 32px);
+      padding: 18px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(149, 214, 255, 0.35) transparent;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(101, 212, 255, 0.12);
+      border: 1px solid rgba(101, 212, 255, 0.24);
+      color: #d9f5ff;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.48rem;
+      line-height: 1.06;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.91rem;
+      line-height: 1.42;
+    }
+
+    .button-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .main-button {
+      appearance: none;
+      border: 1px solid rgba(154, 215, 255, 0.18);
+      border-radius: 16px;
+      padding: 13px 14px;
+      background:
+        linear-gradient(180deg, rgba(31, 78, 114, 0.9), rgba(13, 40, 65, 0.96));
+      color: var(--text);
+      text-align: left;
+      font: 600 0.93rem/1.2 var(--font-body);
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .scenario-button {
+      color: #d9edf9;
+    }
+
+    .main-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(182, 233, 255, 0.4);
+      box-shadow: 0 14px 28px rgba(6, 18, 31, 0.25);
+    }
+
+    .main-button.active {
+      border-color: rgba(255, 217, 137, 0.72);
+      background:
+        linear-gradient(180deg, rgba(254, 196, 104, 0.32), rgba(23, 73, 107, 0.94)),
+        linear-gradient(180deg, rgba(31, 78, 114, 0.9), rgba(13, 40, 65, 0.96));
+      box-shadow: 0 18px 40px rgba(255, 189, 89, 0.18);
+    }
+
+    .main-button.run {
+      background:
+        linear-gradient(180deg, rgba(94, 218, 182, 0.34), rgba(17, 92, 96, 0.95)),
+        linear-gradient(180deg, rgba(31, 78, 114, 0.9), rgba(13, 40, 65, 0.96));
+      font-size: 0.96rem;
+    }
+
+    .main-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+      transform: none;
+    }
+
+    .secondary-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ghost-button {
+      appearance: none;
+      border: 1px solid rgba(173, 221, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font: 600 0.8rem/1 var(--font-body);
+      cursor: pointer;
+      transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+    }
+
+    .ghost-button:hover {
+      color: var(--text);
+      border-color: rgba(173, 221, 255, 0.34);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .status-card,
+    .scenario-card,
+    .conclusion-card,
+    .explanation-card {
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(161, 213, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .status-label,
+    .mini-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 0.84rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 8px rgba(110, 228, 183, 0.12);
+      transition: background 220ms ease, box-shadow 220ms ease;
+    }
+
+    .status-pill.simulating .status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 0 8px rgba(255, 216, 137, 0.14);
+    }
+
+    .status-pill.finished .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(101, 212, 255, 0.12);
+    }
+
+    .status-text {
+      font-weight: 600;
+    }
+
+    .scenario-name {
+      font-size: 0.99rem;
+      font-weight: 700;
+    }
+
+    .scenario-summary,
+    .conclusion-text {
+      margin: 8px 0 0;
+      color: #d4e9f8;
+      line-height: 1.4;
+      font-size: 0.88rem;
+    }
+
+    .scene-column {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .scene-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      padding: 14px 14px 16px;
+    }
+
+    .scene-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .scene-subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      max-width: 58ch;
+    }
+
+    .timeline {
+      min-width: 220px;
+      max-width: 290px;
+      width: 34%;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(173, 221, 255, 0.14);
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7ce4f9, #ffd889 70%, #ff9d7c);
+      box-shadow: 0 0 22px rgba(124, 228, 249, 0.25);
+      transition: width 120ms linear;
+    }
+
+    .scene-wrap {
+      position: relative;
+      min-height: 540px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(173, 221, 255, 0.14);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(157, 217, 255, 0.22), transparent 24%),
+        radial-gradient(circle at 82% 88%, rgba(255, 215, 132, 0.08), transparent 22%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.02));
+    }
+
+    .scene-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(186, 231, 255, 0.14), transparent 16%),
+        radial-gradient(circle at 24% 20%, rgba(120, 207, 255, 0.16), transparent 26%);
+    }
+
+    .scene-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(1, 12, 24, 0.12) 80%);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .equation-card {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: min(232px, 30%);
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(194, 228, 255, 0.2);
+      background: rgba(4, 18, 32, 0.64);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(2, 8, 19, 0.24);
+    }
+
+    .equation-card h3 {
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .equation-list {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      color: #d9ecf8;
+      font-size: 0.78rem;
+      line-height: 1.32;
+    }
+
+    .process-note {
+      position: absolute;
+      left: 14px;
+      right: 160px;
+      bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(161, 213, 255, 0.18);
+      background: rgba(4, 18, 32, 0.55);
+      color: #e4f4ff;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      backdrop-filter: blur(10px);
+    }
+
+    .metrics-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metrics-panel h2 {
+      font-size: 1.14rem;
+      line-height: 1.08;
+    }
+
+    .metrics-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(161, 213, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .metric-name {
+      font-size: 0.88rem;
+      color: #e7f6ff;
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: #ffffff;
+    }
+
+    .metric-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .metric-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 50%;
+      border-radius: inherit;
+      transition: width 180ms ease, background 180ms ease;
+      background: linear-gradient(90deg, #77dffb, #6ee4b7);
+    }
+
+    .metric-hint {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.28;
+    }
+
+    .summary-card {
+      margin-top: auto;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 216, 137, 0.2);
+      background: linear-gradient(180deg, rgba(255, 216, 137, 0.08), rgba(255, 255, 255, 0.04));
+    }
+
+    .summary-card p {
+      margin: 8px 0 0;
+      color: #eef8ff;
+      line-height: 1.36;
+      font-size: 0.84rem;
+    }
+
+    .scene-tag text {
+      fill: #eff9ff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .scene-tag rect {
+      fill: rgba(6, 18, 32, 0.56);
+      stroke: rgba(194, 228, 255, 0.2);
+      rx: 8;
+      ry: 8;
+    }
+
+    .reef-branch {
+      transform-origin: center 390px;
+      transition: opacity 180ms ease, fill 180ms ease;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .reef-fan,
+    .reef-ridge,
+    .reef-base-accent,
+    .coral-texture-dot,
+    .polyp-node,
+    .brain-coral-mass,
+    .brain-groove,
+    .tube-coral-body,
+    .tube-coral-rim,
+    .lace-fan-branch {
+      transition: opacity 180ms ease, fill 180ms ease, stroke 180ms ease;
+    }
+
+    .polyp-node {
+      transform-origin: center;
+      animation: polypPulse 6.5s ease-in-out infinite;
+    }
+
+    .polyp-node.alt {
+      animation-duration: 8.2s;
+      animation-delay: -2.4s;
+    }
+
+    .reef-fan {
+      transform-origin: center 430px;
+      stroke-linejoin: round;
+    }
+
+    .reef-ridge {
+      mix-blend-mode: screen;
+    }
+
+    .brain-groove,
+    .lace-fan-branch {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tube-coral-rim {
+      mix-blend-mode: screen;
+    }
+
+    .small-organism {
+      transition: opacity 180ms ease;
+    }
+
+    .surface-wave {
+      transform-origin: center;
+      animation: waveShift 10s linear infinite;
+    }
+
+    .surface-wave.alt {
+      animation-duration: 14s;
+      animation-direction: reverse;
+    }
+
+    .light-ray {
+      mix-blend-mode: screen;
+      opacity: 0.24;
+      animation: rayDrift 18s ease-in-out infinite;
+      transform-origin: center top;
+    }
+
+    .light-ray.alt {
+      opacity: 0.18;
+      animation-duration: 24s;
+      animation-delay: -7s;
+    }
+
+    .caustic-ribbon {
+      mix-blend-mode: screen;
+      opacity: 0.22;
+      animation: causticFloat 15s ease-in-out infinite;
+      transform-origin: center center;
+    }
+
+    .caustic-ribbon.alt {
+      opacity: 0.15;
+      animation-duration: 19s;
+      animation-delay: -6s;
+    }
+
+    .foreground-frond {
+      transform-origin: bottom center;
+      animation: frondSway 9s ease-in-out infinite;
+    }
+
+    .foreground-frond.alt {
+      animation-duration: 12s;
+      animation-delay: -4s;
+    }
+
+    .foreground-rock,
+    .distant-reef {
+      opacity: 0.52;
+    }
+
+    .water-haze {
+      transition: opacity 180ms ease;
+    }
+
+    .simulating .scene-wrap {
+      box-shadow: inset 0 0 0 1px rgba(124, 228, 249, 0.08), 0 18px 45px rgba(6, 18, 31, 0.14);
+    }
+
+    @keyframes waveShift {
+      0% { transform: translateX(-24px); }
+      50% { transform: translateX(22px); }
+      100% { transform: translateX(-24px); }
+    }
+
+    @keyframes rayDrift {
+      0% { transform: translateX(-14px) scaleY(1); }
+      50% { transform: translateX(12px) scaleY(1.04); }
+      100% { transform: translateX(-14px) scaleY(1); }
+    }
+
+    @keyframes causticFloat {
+      0% { transform: translateX(-18px) translateY(0); }
+      50% { transform: translateX(14px) translateY(-4px); }
+      100% { transform: translateX(-18px) translateY(0); }
+    }
+
+    @keyframes frondSway {
+      0% { transform: rotate(-2deg); }
+      50% { transform: rotate(4deg); }
+      100% { transform: rotate(-2deg); }
+    }
+
+    @keyframes polypPulse {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(0.96); }
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        height: auto;
+      }
+
+      .scene-wrap {
+        min-height: 500px;
+      }
+
+      .equation-card {
+        width: min(320px, 42%);
+      }
+    }
+
+    @media (max-width: 920px) {
+      body {
+        padding: 14px;
+      }
+
+      .scene-topbar {
+        flex-direction: column;
+      }
+
+      .timeline,
+      .equation-card {
+        width: 100%;
+        max-width: none;
+      }
+
+      .equation-card {
+        position: static;
+        margin: 12px;
+      }
+
+      .process-note {
+        position: static;
+        margin: 12px;
+        right: auto;
+      }
+
+      .scene-wrap {
+        min-height: 440px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <aside class="panel controls-panel">
+      <div class="eyebrow">Curso de fisicoquímica ambiental</div>
+      <div>
+        <h1>Acidificación oceánica y arrecifes coralinos</h1>
+        <p class="lead">
+          Relaciona el aumento de CO<sub>2</sub> con la caída del pH, la pérdida de carbonato y el deterioro visible del ecosistema coralino.
+        </p>
+      </div>
+
+      <div class="button-grid">
+        <button class="main-button scenario-button" id="btn-optimista" data-scenario="optimista">Futuro optimista</button>
+        <button class="main-button scenario-button" id="btn-realista" data-scenario="realista">Futuro realista</button>
+        <button class="main-button scenario-button" id="btn-pesimista" data-scenario="pesimista">Futuro pesimista</button>
+        <button class="main-button run" id="run-button">Correr simulación</button>
+      </div>
+
+      <div class="secondary-actions">
+        <button class="ghost-button" id="reset-button" type="button">Reiniciar vista</button>
+      </div>
+
+      <div class="status-card">
+        <div class="status-row">
+          <div>
+            <div class="status-label">Estado</div>
+            <div class="status-pill" id="status-pill">
+              <span class="status-dot"></span>
+              <span class="status-text" id="status-text">Listo</span>
+            </div>
+          </div>
+          <div>
+            <div class="status-label">Escenario</div>
+            <div class="status-text" id="selected-scenario-label">Ninguno</div>
+          </div>
+        </div>
+        <div class="mini-label">Trayectoria activa</div>
+        <div class="scenario-summary" id="trajectory-label">Presente &rarr; Esperando selección</div>
+      </div>
+
+      <div class="scenario-card">
+        <div class="mini-label">Escenario seleccionado</div>
+        <div class="scenario-name" id="scenario-title">Selecciona un futuro</div>
+        <p class="scenario-summary" id="scenario-description">
+          Elige un escenario para comparar cuánto se altera la química del océano y cuánto resiste el arrecife.
+        </p>
+      </div>
+
+      <div class="explanation-card">
+        <div class="mini-label">Clave didáctica</div>
+        <p class="scenario-summary">
+          Más CO<sub>2</sub> disuelto genera más H<sup>+</sup>, reduce el CO<sub>3</sub><sup>2-</sup> disponible y frena la formación de CaCO<sub>3</sub>.
+        </p>
+      </div>
+
+      <div class="conclusion-card">
+        <div class="mini-label">Conclusión</div>
+        <p class="conclusion-text" id="conclusion-text">
+          El arrecife parte estable. Corre la simulación para ver cómo cambia hasta el futuro elegido.
+        </p>
+      </div>
+    </aside>
+
+    <main class="scene-column">
+      <section class="scene-card" id="scene-card">
+        <div class="scene-topbar">
+          <div>
+            <h2>Presente y futuro del sistema océano-atmósfera</h2>
+            <div class="scene-subtitle">
+              La química del carbono y la respuesta ecológica evolucionan al mismo tiempo.
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-header">
+              <span>Presente</span>
+              <span id="timeline-future-label">Futuro elegido</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-wrap">
+          <svg viewBox="0 0 960 560" aria-label="Escena de acidificación oceánica">
+            <defs>
+              <linearGradient id="skyGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#a8dbff"></stop>
+                <stop offset="52%" stop-color="#5ca8dd"></stop>
+                <stop offset="100%" stop-color="#2d709f"></stop>
+              </linearGradient>
+              <linearGradient id="waterGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#4db1e1"></stop>
+                <stop offset="30%" stop-color="#237fae"></stop>
+                <stop offset="64%" stop-color="#0f547b"></stop>
+                <stop offset="100%" stop-color="#082d47"></stop>
+              </linearGradient>
+              <linearGradient id="seabedGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#9f886f"></stop>
+                <stop offset="54%" stop-color="#6d5744"></stop>
+                <stop offset="100%" stop-color="#4c382b"></stop>
+              </linearGradient>
+              <radialGradient id="sunHaloGradient" cx="0.2" cy="0.14" r="0.9">
+                <stop offset="0%" stop-color="#fff6bf" stop-opacity="0.95"></stop>
+                <stop offset="40%" stop-color="#ffe199" stop-opacity="0.44"></stop>
+                <stop offset="100%" stop-color="#ffe199" stop-opacity="0"></stop>
+              </radialGradient>
+              <linearGradient id="rayGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#f7fbff" stop-opacity="0.38"></stop>
+                <stop offset="25%" stop-color="#d0f0ff" stop-opacity="0.18"></stop>
+                <stop offset="100%" stop-color="#d0f0ff" stop-opacity="0"></stop>
+              </linearGradient>
+              <linearGradient id="depthMistGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#98dfff" stop-opacity="0.02"></stop>
+                <stop offset="55%" stop-color="#8ed7ef" stop-opacity="0.08"></stop>
+                <stop offset="100%" stop-color="#d9f3ff" stop-opacity="0.24"></stop>
+              </linearGradient>
+              <linearGradient id="causticGradient" x1="0%" x2="1" y1="0%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"></stop>
+                <stop offset="24%" stop-color="#ebfbff" stop-opacity="0.22"></stop>
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0"></stop>
+                <stop offset="70%" stop-color="#d5f6ff" stop-opacity="0.18"></stop>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+              </linearGradient>
+              <linearGradient id="distantReefGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#1f5876" stop-opacity="0.7"></stop>
+                <stop offset="100%" stop-color="#0a3046" stop-opacity="0.2"></stop>
+              </linearGradient>
+              <linearGradient id="frondGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#8fdcc4"></stop>
+                <stop offset="55%" stop-color="#51a897"></stop>
+                <stop offset="100%" stop-color="#2f6f67"></stop>
+              </linearGradient>
+              <linearGradient id="rockOverlayGradient" x1="0%" x2="1" y1="0%" y2="0%">
+                <stop offset="0%" stop-color="#c8c0a0" stop-opacity="0.35"></stop>
+                <stop offset="100%" stop-color="#8daaa1" stop-opacity="0.08"></stop>
+              </linearGradient>
+              <linearGradient id="coralMassGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffb296"></stop>
+                <stop offset="45%" stop-color="#ee7d72"></stop>
+                <stop offset="100%" stop-color="#ba5b59"></stop>
+              </linearGradient>
+              <linearGradient id="coralMassShadeGradient" x1="0%" x2="1" y1="0%" y2="1">
+                <stop offset="0%" stop-color="#ffd7be" stop-opacity="0.48"></stop>
+                <stop offset="100%" stop-color="#8f4e57" stop-opacity="0.06"></stop>
+              </linearGradient>
+              <linearGradient id="coralFanGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffcfb1"></stop>
+                <stop offset="50%" stop-color="#ff8d79"></stop>
+                <stop offset="100%" stop-color="#d46369"></stop>
+              </linearGradient>
+              <linearGradient id="coralFanBleachedGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#f2eee7"></stop>
+                <stop offset="100%" stop-color="#cec5b8"></stop>
+              </linearGradient>
+              <linearGradient id="brainCoralGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#f2c765"></stop>
+                <stop offset="52%" stop-color="#d79a43"></stop>
+                <stop offset="100%" stop-color="#8a5d31"></stop>
+              </linearGradient>
+              <linearGradient id="tubeCoralGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#efd8f7"></stop>
+                <stop offset="55%" stop-color="#c79fe5"></stop>
+                <stop offset="100%" stop-color="#9b72be"></stop>
+              </linearGradient>
+              <linearGradient id="laceFanGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#f7b08a"></stop>
+                <stop offset="45%" stop-color="#eb715c"></stop>
+                <stop offset="100%" stop-color="#9e4654"></stop>
+              </linearGradient>
+              <linearGradient id="overlayGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#092033" stop-opacity="0"></stop>
+                <stop offset="100%" stop-color="#061220" stop-opacity="0.42"></stop>
+              </linearGradient>
+              <filter id="reefGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="0" stdDeviation="10" flood-color="#ffb393" flood-opacity="0.32"></feDropShadow>
+              </filter>
+              <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="8"></feGaussianBlur>
+              </filter>
+              <symbol id="fishSymbol" viewBox="0 0 64 32">
+                <path d="M11 16c6-7 15-11 25-11 7 0 14 2 19 6l9-6-2 11 2 11-9-6c-5 4-12 6-19 6-10 0-19-4-25-11Zm14-4c2 0 4 2 4 4s-2 4-4 4-4-2-4-4 2-4 4-4Z" fill="currentColor"></path>
+              </symbol>
+            </defs>
+
+            <rect x="0" y="0" width="960" height="150" fill="url(#skyGradient)"></rect>
+            <circle cx="120" cy="72" r="34" fill="#ffd889" opacity="0.92"></circle>
+            <circle cx="120" cy="72" r="52" fill="#ffd889" opacity="0.15"></circle>
+            <ellipse cx="178" cy="136" rx="280" ry="120" fill="url(#sunHaloGradient)" opacity="0.35"></ellipse>
+            <g opacity="0.26">
+              <ellipse cx="200" cy="46" rx="50" ry="16" fill="#ffffff"></ellipse>
+              <ellipse cx="250" cy="44" rx="32" ry="12" fill="#ffffff"></ellipse>
+              <ellipse cx="730" cy="70" rx="55" ry="18" fill="#ffffff"></ellipse>
+              <ellipse cx="786" cy="68" rx="28" ry="10" fill="#ffffff"></ellipse>
+            </g>
+
+            <g id="atmosphere-particles"></g>
+            <g id="ingress-particles"></g>
+
+            <rect x="0" y="150" width="960" height="280" fill="url(#waterGradient)"></rect>
+            <g opacity="0.8">
+              <path class="light-ray" d="M92 150 L210 150 L328 430 L228 430 Z" fill="url(#rayGradient)"></path>
+              <path class="light-ray alt" d="M208 150 L296 150 L450 430 L338 430 Z" fill="url(#rayGradient)"></path>
+              <path class="light-ray" d="M670 150 L760 150 L660 430 L574 430 Z" fill="url(#rayGradient)"></path>
+            </g>
+            <ellipse id="water-bloom" class="water-haze" cx="208" cy="204" rx="248" ry="134" fill="url(#sunHaloGradient)" opacity="0.26"></ellipse>
+            <rect id="depth-mist" class="water-haze" x="0" y="175" width="960" height="255" fill="url(#depthMistGradient)" opacity="0.2"></rect>
+            <rect id="acid-overlay" x="0" y="150" width="960" height="280" fill="#021221" opacity="0.04"></rect>
+
+            <g class="surface-wave" opacity="0.65">
+              <path d="M-40 155 C 45 142, 120 169, 210 155 S 385 142, 470 155 S 650 170, 740 155 S 915 140, 1000 155" fill="none" stroke="#d3f5ff" stroke-width="5" stroke-linecap="round"></path>
+            </g>
+            <g class="surface-wave alt" opacity="0.36">
+              <path d="M-50 164 C 35 150, 110 176, 205 164 S 385 151, 475 164 S 648 178, 741 164 S 915 149, 1008 164" fill="none" stroke="#8adfff" stroke-width="3.2" stroke-linecap="round"></path>
+            </g>
+            <g opacity="0.58" filter="url(#softBlur)">
+              <path class="caustic-ribbon" d="M-40 240 C 110 212, 260 258, 428 232 S 760 206, 1000 238" fill="none" stroke="url(#causticGradient)" stroke-width="18" stroke-linecap="round"></path>
+              <path class="caustic-ribbon alt" d="M-80 300 C 82 270, 232 320, 410 286 S 760 258, 1010 302" fill="none" stroke="url(#causticGradient)" stroke-width="16" stroke-linecap="round"></path>
+            </g>
+            <g id="distant-reef" class="water-haze distant-reef" opacity="0.28">
+              <path d="M82 410 C126 368, 182 352, 238 360 C278 366, 314 384, 354 410" fill="none" stroke="url(#distantReefGradient)" stroke-width="34" stroke-linecap="round"></path>
+              <path d="M560 402 C612 354, 674 342, 738 352 C790 360, 844 382, 894 412" fill="none" stroke="url(#distantReefGradient)" stroke-width="38" stroke-linecap="round"></path>
+              <path d="M460 398 C494 374, 520 360, 548 362 C574 364, 596 378, 626 404" fill="none" stroke="url(#distantReefGradient)" stroke-width="22" stroke-linecap="round"></path>
+            </g>
+
+            <g id="bubble-particles"></g>
+            <g id="hplus-particles"></g>
+            <g id="carbonate-particles"></g>
+
+            <rect x="0" y="430" width="960" height="130" fill="url(#seabedGradient)"></rect>
+            <path d="M0 442 C 140 424, 242 454, 376 440 S 672 420, 960 444 L960 560 L0 560 Z" fill="rgba(213, 188, 142, 0.16)"></path>
+            <path d="M0 438 C 126 410, 284 456, 430 432 S 726 408, 960 438 L960 560 L0 560 Z" fill="#745742" opacity="0.46"></path>
+            <path d="M0 430 C 120 402, 250 444, 410 422 S 700 410, 960 430" fill="none" stroke="#9a7b61" stroke-width="3" opacity="0.42"></path>
+            <path d="M0 472 C 124 452, 288 498, 432 468 S 720 450, 960 480" fill="none" stroke="#cab38a" stroke-opacity="0.18" stroke-width="26" stroke-linecap="round"></path>
+
+            <g id="reef-group" filter="url(#reefGlow)">
+              <ellipse id="reef-shadow" cx="425" cy="438" rx="150" ry="28" fill="#03131f" opacity="0.32"></ellipse>
+              <path id="reef-base" d="M262 444 C304 404, 364 390, 432 398 C500 406, 558 420, 618 440 L618 462 L262 462 Z" fill="url(#coralMassGradient)" opacity="0.96"></path>
+              <path id="reef-base-shade" class="reef-base-accent" d="M282 438 C336 420, 390 418, 448 424 C512 430, 558 442, 602 458 L304 458 Z" fill="url(#coralMassShadeGradient)" opacity="0.55"></path>
+              <path id="reef-knoll-left" class="reef-base-accent" d="M266 444 C278 418, 298 402, 324 400 C346 398, 364 410, 374 428 C350 434, 320 440, 266 444 Z" fill="#df7d72" opacity="0.74"></path>
+              <path id="reef-knoll-right" class="reef-base-accent" d="M492 426 C520 404, 552 398, 580 406 C600 412, 616 426, 622 444 C574 440, 532 434, 492 426 Z" fill="#de7f71" opacity="0.72"></path>
+              <g id="reef-ridges">
+                <path class="reef-ridge" d="M298 432 C336 418, 380 416, 430 420" fill="none" stroke="#ffd0bf" stroke-opacity="0.26" stroke-width="6" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M360 438 C410 428, 462 430, 520 438" fill="none" stroke="#ffd3c2" stroke-opacity="0.2" stroke-width="5" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M464 432 C506 426, 550 432, 592 444" fill="none" stroke="#ffd8c7" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"></path>
+              </g>
+              <g id="lace-fan-corals" opacity="0.62">
+                <path class="lace-fan-branch" d="M360 444 C366 420, 372 396, 378 360 C382 332, 384 306, 382 280" stroke="url(#laceFanGradient)" stroke-width="7"></path>
+                <path class="lace-fan-branch" d="M378 360 C360 340, 342 326, 320 314" stroke="url(#laceFanGradient)" stroke-width="4.2"></path>
+                <path class="lace-fan-branch" d="M378 354 C396 334, 414 320, 438 306" stroke="url(#laceFanGradient)" stroke-width="4.2"></path>
+                <path class="lace-fan-branch" d="M375 332 C356 322, 340 312, 326 294" stroke="url(#laceFanGradient)" stroke-width="3.2"></path>
+                <path class="lace-fan-branch" d="M381 326 C400 314, 418 302, 430 286" stroke="url(#laceFanGradient)" stroke-width="3.2"></path>
+                <path class="lace-fan-branch" d="M370 386 C348 374, 328 362, 306 344" stroke="url(#laceFanGradient)" stroke-width="3.4"></path>
+                <path class="lace-fan-branch" d="M384 386 C406 372, 428 360, 450 342" stroke="url(#laceFanGradient)" stroke-width="3.4"></path>
+                <path class="lace-fan-branch" d="M355 406 C332 398, 312 390, 290 378" stroke="url(#laceFanGradient)" stroke-width="2.8"></path>
+                <path class="lace-fan-branch" d="M392 404 C416 396, 440 388, 462 374" stroke="url(#laceFanGradient)" stroke-width="2.8"></path>
+              </g>
+              <g id="brain-coral-group" transform="translate(648 448)">
+                <path id="brain-coral-mass" class="brain-coral-mass" d="M-46 0 C-54 -22,-40 -46,-12 -52 C8 -68,42 -66,56 -40 C82 -34,92 -8,84 18 C92 46,68 70,34 72 C16 88,-16 86,-32 70 C-58 62,-72 34,-64 10 C-72 -10,-64 -26,-46 0 Z" fill="url(#brainCoralGradient)" opacity="0.88"></path>
+                <path class="brain-groove" d="M-34 -20 C-18 -34,4 -34,18 -18 C34 -2,36 16,22 30 C10 42,-10 44,-24 34" stroke="#7f592d" stroke-width="4.4" opacity="0.5"></path>
+                <path class="brain-groove" d="M-18 -42 C-2 -50,18 -48,30 -34 C42 -20,42 0,30 14" stroke="#845b30" stroke-width="4" opacity="0.46"></path>
+                <path class="brain-groove" d="M-48 -2 C-32 -12,-18 -10,-6 2 C6 14,8 28,0 44" stroke="#7d572d" stroke-width="3.8" opacity="0.44"></path>
+                <path class="brain-groove" d="M8 54 C22 44,40 42,52 52" stroke="#7d572d" stroke-width="3.8" opacity="0.42"></path>
+                <path class="brain-groove" d="M-12 10 C4 -4,24 -4,38 10" stroke="#896033" stroke-width="3.6" opacity="0.42"></path>
+                <path class="brain-groove" d="M-40 28 C-22 18,-6 20,8 32" stroke="#896033" stroke-width="3.6" opacity="0.4"></path>
+              </g>
+              <g id="tube-coral-group">
+                <path class="tube-coral-body" d="M238 456 C236 426, 238 390, 246 362 C250 348, 260 342, 270 346 C278 350, 282 362, 282 380 L282 456 Z" fill="url(#tubeCoralGradient)" opacity="0.82"></path>
+                <ellipse class="tube-coral-rim" cx="264" cy="346" rx="18" ry="7" fill="#f6eef9" opacity="0.66"></ellipse>
+                <ellipse class="tube-coral-rim" cx="264" cy="346" rx="11" ry="4" fill="#7d5a9f" opacity="0.44"></ellipse>
+                <path class="tube-coral-body" d="M270 456 C268 432, 272 400, 282 372 C288 356, 300 348, 312 352 C320 356, 324 368, 324 386 L324 456 Z" fill="url(#tubeCoralGradient)" opacity="0.8"></path>
+                <ellipse class="tube-coral-rim" cx="300" cy="352" rx="18" ry="7" fill="#f7eff9" opacity="0.64"></ellipse>
+                <ellipse class="tube-coral-rim" cx="300" cy="352" rx="11" ry="4" fill="#7d5a9f" opacity="0.42"></ellipse>
+                <path class="tube-coral-body" d="M304 456 C304 438, 308 410, 316 388 C322 372, 332 364, 342 368 C350 372, 354 382, 354 396 L354 456 Z" fill="url(#tubeCoralGradient)" opacity="0.78"></path>
+                <ellipse class="tube-coral-rim" cx="330" cy="368" rx="15" ry="6" fill="#f8f1fb" opacity="0.6"></ellipse>
+                <ellipse class="tube-coral-rim" cx="330" cy="368" rx="9" ry="3.5" fill="#7c5c9f" opacity="0.4"></ellipse>
+              </g>
+              <g id="reef-secondary-colonies">
+                <path class="reef-branch" id="branch-6" data-anchor-x="376" data-anchor-y="446" d="M332 448 C334 420, 340 398, 350 378 C356 366, 364 354, 368 340 C372 328, 372 316, 367 304 C380 312, 388 328, 390 344 C392 358, 388 376, 381 394 C394 382, 410 374, 424 372 C436 370, 448 372, 458 366 C454 384, 444 396, 432 404 C418 414, 402 420, 384 424 C398 428, 410 436, 420 448 Z" fill="#ef8370" opacity="0.9"></path>
+                <path class="reef-branch" id="branch-7" data-anchor-x="568" data-anchor-y="446" d="M520 448 C522 424, 528 404, 538 386 C546 374, 554 362, 560 346 C564 336, 566 324, 562 312 C574 320, 582 336, 585 350 C588 366, 584 382, 578 396 C590 388, 604 382, 618 380 C630 378, 642 378, 652 372 C648 388, 638 400, 626 408 C614 418, 598 426, 580 430 C594 434, 606 440, 614 448 Z" fill="#ea7f70" opacity="0.88"></path>
+              </g>
+              <g id="reef-fans">
+                <path class="reef-fan" data-anchor-x="320" data-anchor-y="442" d="M286 442 C292 404, 300 370, 312 336 C332 360, 346 390, 356 430 C340 420, 322 420, 286 442 Z" fill="url(#coralFanGradient)" opacity="0.54"></path>
+                <path class="reef-fan" data-anchor-x="626" data-anchor-y="444" d="M594 444 C598 406, 608 374, 622 340 C642 368, 654 398, 660 434 C644 424, 626 424, 594 444 Z" fill="url(#coralFanGradient)" opacity="0.5"></path>
+              </g>
+              <g id="reef-branches">
+                <path class="reef-branch" id="branch-1" data-anchor-x="392" data-anchor-y="438" d="M320 442 C320 405, 328 380, 338 345 C342 332, 348 320, 350 300 C351 287, 347 274, 341 264 C357 270, 367 284, 372 300 C378 320, 374 338, 367 356 C379 343, 394 331, 410 320 C423 312, 438 305, 447 292 C446 311, 438 326, 428 340 C418 353, 402 366, 385 377 C403 374, 422 379, 436 390 C448 400, 456 414, 458 430 Z" fill="#f26d6a"></path>
+                <path class="reef-branch" id="branch-2" data-anchor-x="468" data-anchor-y="444" d="M398 446 C400 412, 408 390, 418 362 C425 344, 427 323, 421 304 C435 312, 443 328, 446 345 C449 360, 447 376, 441 394 C455 376, 472 360, 490 348 C501 341, 513 336, 525 324 C522 343, 512 359, 500 372 C489 384, 476 393, 461 403 C479 401, 496 405, 510 416 C521 425, 529 435, 532 446 Z" fill="#f26d6a"></path>
+                <path class="reef-branch" id="branch-3" data-anchor-x="550" data-anchor-y="444" d="M474 445 C478 413, 487 390, 500 364 C510 345, 517 323, 514 301 C527 313, 534 330, 537 348 C540 365, 536 382, 529 398 C544 384, 560 369, 577 359 C588 353, 600 349, 609 338 C608 352, 603 365, 594 376 C583 390, 568 401, 552 411 C569 411, 587 417, 599 430 C604 436, 608 441, 611 446 Z" fill="#f26d6a"></path>
+                <path class="reef-branch" id="branch-4" data-anchor-x="324" data-anchor-y="442" d="M270 446 C271 425, 276 409, 285 394 C293 382, 302 374, 308 362 C311 356, 313 349, 312 340 C321 347, 326 357, 327 368 C329 379, 327 390, 322 402 C331 394, 342 387, 353 383 C364 379, 375 378, 384 374 C377 389, 368 400, 356 408 C347 414, 337 418, 325 422 C338 424, 351 430, 360 439 Z" fill="#f26d6a"></path>
+                <path class="reef-branch" id="branch-5" data-anchor-x="622" data-anchor-y="442" d="M560 446 C562 422, 569 404, 579 389 C590 375, 602 365, 609 352 C612 346, 614 340, 613 332 C621 338, 627 347, 629 358 C631 369, 629 380, 623 391 C635 381, 650 374, 664 370 C674 367, 684 366, 693 361 C688 375, 679 387, 668 394 C657 401, 645 406, 632 410 C645 414, 656 425, 664 440 Z" fill="#f26d6a"></path>
+              </g>
+              <g id="branch-veins">
+                <path class="reef-ridge" d="M345 430 C356 392, 364 358, 370 314" fill="none" stroke="#ffd9c9" stroke-opacity="0.24" stroke-width="3.6" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M432 430 C442 396, 448 364, 450 328" fill="none" stroke="#ffd7c6" stroke-opacity="0.22" stroke-width="3.4" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M520 432 C530 398, 536 364, 538 330" fill="none" stroke="#ffd7c6" stroke-opacity="0.22" stroke-width="3.4" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M314 436 C320 410, 326 390, 334 366" fill="none" stroke="#ffd7c6" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"></path>
+                <path class="reef-ridge" d="M604 436 C610 410, 618 388, 626 362" fill="none" stroke="#ffd7c6" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"></path>
+              </g>
+              <g id="coral-texture">
+                <circle class="coral-texture-dot" cx="314" cy="420" r="5" fill="#ffc3ac" opacity="0.62"></circle>
+                <circle class="coral-texture-dot" cx="338" cy="408" r="3.5" fill="#ffb69e" opacity="0.58"></circle>
+                <circle class="coral-texture-dot" cx="362" cy="422" r="4.2" fill="#ffc3ac" opacity="0.56"></circle>
+                <circle class="coral-texture-dot" cx="392" cy="410" r="3.8" fill="#ffb29b" opacity="0.54"></circle>
+                <circle class="coral-texture-dot" cx="430" cy="420" r="5.2" fill="#ffc7b3" opacity="0.6"></circle>
+                <circle class="coral-texture-dot" cx="468" cy="414" r="3.7" fill="#ffb39e" opacity="0.52"></circle>
+                <circle class="coral-texture-dot" cx="506" cy="426" r="4.8" fill="#ffcab6" opacity="0.54"></circle>
+                <circle class="coral-texture-dot" cx="542" cy="418" r="3.9" fill="#ffb79e" opacity="0.52"></circle>
+                <circle class="coral-texture-dot" cx="574" cy="430" r="4.6" fill="#ffcbb9" opacity="0.5"></circle>
+                <ellipse class="coral-texture-dot" cx="360" cy="392" rx="8" ry="4.5" fill="#ffcfbb" opacity="0.34"></ellipse>
+                <ellipse class="coral-texture-dot" cx="484" cy="390" rx="7.5" ry="4" fill="#ffd0be" opacity="0.3"></ellipse>
+                <ellipse class="coral-texture-dot" cx="558" cy="404" rx="9" ry="4.2" fill="#ffd4c1" opacity="0.28"></ellipse>
+              </g>
+              <g id="polyp-group">
+                <circle class="polyp-node" cx="345" cy="302" r="4" fill="#ffd1ba"></circle>
+                <circle class="polyp-node alt" cx="368" cy="356" r="4.5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node" cx="440" cy="294" r="5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node alt" cx="451" cy="343" r="4.5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node" cx="524" cy="325" r="5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node alt" cx="597" cy="339" r="4.5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node" cx="606" cy="397" r="4" fill="#ffd1ba"></circle>
+                <circle class="polyp-node alt" cx="319" cy="364" r="4" fill="#ffd1ba"></circle>
+                <circle class="polyp-node" cx="666" cy="371" r="4.5" fill="#ffd1ba"></circle>
+                <circle class="polyp-node alt" cx="376" cy="328" r="3.8" fill="#ffd8c3"></circle>
+                <circle class="polyp-node" cx="414" cy="318" r="4.2" fill="#ffd8c3"></circle>
+                <circle class="polyp-node alt" cx="488" cy="338" r="3.6" fill="#ffd4bf"></circle>
+                <circle class="polyp-node" cx="556" cy="352" r="3.9" fill="#ffd4bf"></circle>
+                <circle class="polyp-node alt" cx="330" cy="392" r="3.8" fill="#ffd7c0"></circle>
+                <circle class="polyp-node" cx="582" cy="390" r="3.8" fill="#ffd7c0"></circle>
+              </g>
+              <g id="reef-fragments" opacity="0">
+                <path d="M336 456 l12 8 l-10 9 l-13 -5 z" fill="#efe8de"></path>
+                <path d="M471 458 l15 10 l-12 10 l-14 -6 z" fill="#d8d0c8"></path>
+                <path d="M566 454 l13 9 l-12 9 l-12 -5 z" fill="#cfc6bb"></path>
+                <path d="M517 470 l11 7 l-9 8 l-10 -4 z" fill="#beb3a5"></path>
+              </g>
+            </g>
+
+            <g id="small-organisms">
+              <circle class="small-organism" cx="258" cy="392" r="4" fill="#9ff0d0"></circle>
+              <circle class="small-organism" cx="285" cy="378" r="3.5" fill="#9ff0d0"></circle>
+              <circle class="small-organism" cx="630" cy="391" r="4" fill="#9ff0d0"></circle>
+              <circle class="small-organism" cx="655" cy="379" r="3.5" fill="#9ff0d0"></circle>
+              <circle class="small-organism" cx="702" cy="401" r="3" fill="#8de9ff"></circle>
+              <circle class="small-organism" cx="226" cy="408" r="3" fill="#8de9ff"></circle>
+            </g>
+
+            <g id="biodiversity-group"></g>
+            <g id="foreground-haze" class="water-haze" opacity="0.18">
+              <path d="M0 470 C 156 416, 314 506, 470 458 S 760 404, 960 458 L960 560 L0 560 Z" fill="rgba(203, 233, 238, 0.16)"></path>
+            </g>
+            <g opacity="0.72">
+              <path class="foreground-frond" d="M76 560 C88 520, 84 472, 94 432 C104 390, 124 366, 150 340 C136 378, 136 408, 140 442 C146 480, 160 516, 176 560 Z" fill="url(#frondGradient)"></path>
+              <path class="foreground-frond alt" d="M128 560 C138 530, 138 492, 144 458 C152 408, 174 374, 204 346 C190 382, 192 420, 198 458 C204 492, 220 522, 238 560 Z" fill="url(#frondGradient)" opacity="0.76"></path>
+              <path class="foreground-frond alt" d="M784 560 C794 526, 790 486, 800 444 C810 406, 828 376, 852 350 C842 390, 844 424, 850 458 C858 494, 874 524, 892 560 Z" fill="url(#frondGradient)" opacity="0.78"></path>
+              <path class="foreground-frond" d="M846 560 C858 524, 862 484, 874 442 C886 396, 908 366, 936 340 C922 384, 920 418, 924 456 C928 492, 942 524, 958 560 Z" fill="url(#frondGradient)" opacity="0.7"></path>
+            </g>
+            <g opacity="0.44">
+              <path class="foreground-rock" d="M0 560 L0 500 L100 468 L182 520 L236 492 L300 560 Z" fill="url(#rockOverlayGradient)"></path>
+              <path class="foreground-rock" d="M630 560 L710 492 L812 526 L880 470 L960 522 L960 560 Z" fill="url(#rockOverlayGradient)"></path>
+            </g>
+            <rect x="0" y="0" width="960" height="560" fill="url(#overlayGradient)"></rect>
+
+            <g class="scene-tag" transform="translate(42 30)">
+              <rect width="150" height="28"></rect>
+              <text x="12" y="19">CO₂ atmosférico</text>
+            </g>
+            <g class="scene-tag" transform="translate(392 118)">
+              <rect width="124" height="28"></rect>
+              <text x="12" y="19">Ingreso de CO₂</text>
+            </g>
+            <g class="scene-tag" transform="translate(116 204)">
+              <rect width="110" height="28"></rect>
+              <text x="12" y="19">Aumento de H+</text>
+            </g>
+            <g class="scene-tag" transform="translate(664 222)">
+              <rect width="172" height="28"></rect>
+              <text x="12" y="19">Menor disponibilidad de CO₃²⁻</text>
+            </g>
+            <g class="scene-tag" transform="translate(694 334)">
+              <rect width="138" height="28"></rect>
+              <text x="12" y="19">Menor calcificación</text>
+            </g>
+            <g class="scene-tag" transform="translate(142 450)">
+              <rect width="132" height="28"></rect>
+              <text x="12" y="19">Deterioro coralino</text>
+            </g>
+          </svg>
+
+          <div class="equation-card">
+            <h3>Secuencia química simplificada</h3>
+            <div class="equation-list">
+              <div>CO<sub>2</sub> + H<sub>2</sub>O &rightleftharpoons; H<sub>2</sub>CO<sub>3</sub></div>
+              <div>H<sub>2</sub>CO<sub>3</sub> &rightleftharpoons; H<sup>+</sup> + HCO<sub>3</sub><sup>-</sup></div>
+              <div>H<sup>+</sup> + CO<sub>3</sub><sup>2-</sup> &rightleftharpoons; HCO<sub>3</sub><sup>-</sup></div>
+            </div>
+          </div>
+
+          <div class="process-note" id="process-note">
+            Estado base: pH cercano a 8.1, abundante carbonato y un arrecife con alta calcificación y buena biodiversidad.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel metrics-panel">
+      <div>
+        <div class="eyebrow">Resultados en tiempo real</div>
+        <h2 style="margin-top: 14px;">Indicadores físico-químicos y ecológicos</h2>
+        <p class="lead" style="margin-top: 10px;">
+          El panel resume, sin tablas, cómo cambia la química del agua y cómo responde el arrecife.
+        </p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">CO<sub>2</sub> atmosférico</div><div class="metric-value" id="metric-co2">420 ppm</div></div><div class="metric-bar"><div class="metric-fill" id="fill-co2"></div></div><div class="metric-hint">Más CO<sub>2</sub>, mayor ingreso al océano.</div></div>
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">pH del océano</div><div class="metric-value" id="metric-ph">8.10</div></div><div class="metric-bar"><div class="metric-fill" id="fill-ph"></div></div><div class="metric-hint">Más H<sup>+</sup> implica menor pH.</div></div>
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">Carbonato relativo</div><div class="metric-value" id="metric-carbonate">100%</div></div><div class="metric-bar"><div class="metric-fill" id="fill-carbonate"></div></div><div class="metric-hint">Menos CO<sub>3</sub><sup>2-</sup>, menos CaCO<sub>3</sub>.</div></div>
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">Calcificación relativa</div><div class="metric-value" id="metric-calcification">100%</div></div><div class="metric-bar"><div class="metric-fill" id="fill-calcification"></div></div><div class="metric-hint">El arrecife construye menos estructura.</div></div>
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">Salud del arrecife</div><div class="metric-value" id="metric-reef">100%</div></div><div class="metric-bar"><div class="metric-fill" id="fill-reef"></div></div><div class="metric-hint">Disminuyen color, crecimiento y estabilidad.</div></div>
+        <div class="metric-card"><div class="metric-top"><div class="metric-name">Biodiversidad asociada</div><div class="metric-value" id="metric-biodiversity">100%</div></div><div class="metric-bar"><div class="metric-fill" id="fill-biodiversity"></div></div><div class="metric-hint">Peces y organismos asociados se reducen.</div></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="mini-label">Lectura rápida</div>
+        <p id="summary-note">En el estado base, la disponibilidad de carbonato favorece la calcificación y sostiene un arrecife colorido, estructurado y lleno de vida.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // --- Datos base y escenarios didácticos ---
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    const baseState = {
+      co2: 420,
+      ph: 8.1,
+      carbonate: 100,
+      calcification: 100,
+      reefHealth: 100,
+      biodiversity: 100
+    };
+
+    const scenarios = {
+      optimista: {
+        label: "Futuro optimista",
+        duration: 13000,
+        intensity: 0.35,
+        target: {
+          co2: 470,
+          ph: 8.0,
+          carbonate: 82,
+          calcification: 88,
+          reefHealth: 78,
+          biodiversity: 84
+        },
+        description: "Mitigación parcial: el CO₂ sigue aumentando, pero el arrecife conserva buena parte de su estructura, con estrés químico moderado y pérdida limitada de biodiversidad.",
+        conclusion: "El arrecife mantiene parte de su funcionalidad, aunque con estrés químico creciente."
+      },
+      realista: {
+        label: "Futuro realista",
+        duration: 15000,
+        intensity: 0.63,
+        target: {
+          co2: 560,
+          ph: 7.88,
+          carbonate: 60,
+          calcification: 54,
+          reefHealth: 44,
+          biodiversity: 52
+        },
+        description: "Trayectoria intermedia: el descenso de pH y la pérdida de carbonato reducen claramente la calcificación. El arrecife muestra blanqueamiento parcial y menor abundancia de peces.",
+        conclusion: "La acidificación reduce la calcificación y deteriora de forma evidente el ecosistema coralino."
+      },
+      pesimista: {
+        label: "Futuro pesimista",
+        duration: 17000,
+        intensity: 0.95,
+        target: {
+          co2: 720,
+          ph: 7.72,
+          carbonate: 34,
+          calcification: 22,
+          reefHealth: 18,
+          biodiversity: 24
+        },
+        description: "Alta dependencia de emisiones: el CO₂ disuelto aumenta mucho, el pH cae con fuerza y el sistema pierde gran parte de su capacidad de sostener arrecifes y biodiversidad asociada.",
+        conclusion: "La alta acidificación compromete gravemente la estructura del arrecife y la biodiversidad asociada."
+      }
+    };
+
+    const state = {
+      selectedScenario: null,
+      running: false,
+      progress: 0,
+      values: { ...baseState },
+      startTime: null,
+      rafId: null
+    };
+
+    const dom = {
+      app: document.getElementById("app"),
+      sceneCard: document.getElementById("scene-card"),
+      scenarioButtons: Array.from(document.querySelectorAll(".scenario-button")),
+      runButton: document.getElementById("run-button"),
+      resetButton: document.getElementById("reset-button"),
+      selectedScenarioLabel: document.getElementById("selected-scenario-label"),
+      scenarioTitle: document.getElementById("scenario-title"),
+      scenarioDescription: document.getElementById("scenario-description"),
+      statusPill: document.getElementById("status-pill"),
+      statusText: document.getElementById("status-text"),
+      trajectoryLabel: document.getElementById("trajectory-label"),
+      conclusionText: document.getElementById("conclusion-text"),
+      progressFill: document.getElementById("progress-fill"),
+      timelineFutureLabel: document.getElementById("timeline-future-label"),
+      processNote: document.getElementById("process-note"),
+      summaryNote: document.getElementById("summary-note"),
+      metricCo2: document.getElementById("metric-co2"),
+      metricPh: document.getElementById("metric-ph"),
+      metricCarbonate: document.getElementById("metric-carbonate"),
+      metricCalcification: document.getElementById("metric-calcification"),
+      metricReef: document.getElementById("metric-reef"),
+      metricBiodiversity: document.getElementById("metric-biodiversity"),
+      fillCo2: document.getElementById("fill-co2"),
+      fillPh: document.getElementById("fill-ph"),
+      fillCarbonate: document.getElementById("fill-carbonate"),
+      fillCalcification: document.getElementById("fill-calcification"),
+      fillReef: document.getElementById("fill-reef"),
+      fillBiodiversity: document.getElementById("fill-biodiversity"),
+      atmosphereParticles: document.getElementById("atmosphere-particles"),
+      ingressParticles: document.getElementById("ingress-particles"),
+      bubbleParticles: document.getElementById("bubble-particles"),
+      hplusParticles: document.getElementById("hplus-particles"),
+      carbonateParticles: document.getElementById("carbonate-particles"),
+      biodiversityGroup: document.getElementById("biodiversity-group"),
+      reefBase: document.getElementById("reef-base"),
+      reefBaseShade: document.getElementById("reef-base-shade"),
+      reefShadow: document.getElementById("reef-shadow"),
+      reefBranches: Array.from(document.querySelectorAll(".reef-branch")),
+      reefFans: Array.from(document.querySelectorAll(".reef-fan")),
+      laceFanBranches: Array.from(document.querySelectorAll(".lace-fan-branch")),
+      reefRidges: Array.from(document.querySelectorAll(".reef-ridge")),
+      reefBaseAccents: Array.from(document.querySelectorAll(".reef-base-accent")),
+      coralTextureDots: Array.from(document.querySelectorAll(".coral-texture-dot")),
+      polypGroup: document.getElementById("polyp-group"),
+      polypNodes: Array.from(document.querySelectorAll(".polyp-node")),
+      brainCoralMass: document.getElementById("brain-coral-mass"),
+      brainGrooves: Array.from(document.querySelectorAll(".brain-groove")),
+      tubeCoralBodies: Array.from(document.querySelectorAll(".tube-coral-body")),
+      tubeCoralRims: Array.from(document.querySelectorAll(".tube-coral-rim")),
+      reefFragments: document.getElementById("reef-fragments"),
+      acidOverlay: document.getElementById("acid-overlay"),
+      waterBloom: document.getElementById("water-bloom"),
+      depthMist: document.getElementById("depth-mist"),
+      distantReef: document.getElementById("distant-reef"),
+      foregroundHaze: document.getElementById("foreground-haze"),
+      smallOrganisms: Array.from(document.querySelectorAll(".small-organism"))
+    };
+
+    const particleStore = {
+      atmosphere: [],
+      ingress: [],
+      bubbles: [],
+      hplus: [],
+      carbonate: [],
+      fish: []
+    };
+
+    // --- Utilidades ---
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function lerp(start, end, amount) {
+      return start + (end - start) * amount;
+    }
+
+    function easeInOutCubic(amount) {
+      return amount < 0.5
+        ? 4 * amount * amount * amount
+        : 1 - Math.pow(-2 * amount + 2, 3) / 2;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function mixColor(colorA, colorB, amount) {
+      const a = hexToRgb(colorA);
+      const b = hexToRgb(colorB);
+      const r = Math.round(lerp(a.r, b.r, amount));
+      const g = Math.round(lerp(a.g, b.g, amount));
+      const bValue = Math.round(lerp(a.b, b.b, amount));
+      return "rgb(" + r + ", " + g + ", " + bValue + ")";
+    }
+
+    function formatPercent(value) {
+      return Math.round(value) + "%";
+    }
+
+    function interpolateState(target, amount) {
+      return {
+        co2: lerp(baseState.co2, target.co2, amount),
+        ph: lerp(baseState.ph, target.ph, amount),
+        carbonate: lerp(baseState.carbonate, target.carbonate, amount),
+        calcification: lerp(baseState.calcification, target.calcification, amount),
+        reefHealth: lerp(baseState.reefHealth, target.reefHealth, amount),
+        biodiversity: lerp(baseState.biodiversity, target.biodiversity, amount)
+      };
+    }
+
+    function createSvgElement(name, attributes = {}) {
+      const element = document.createElementNS(svgNS, name);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+      return element;
+    }
+
+    function createTextNode(text, attributes = {}) {
+      const node = createSvgElement("text", attributes);
+      node.textContent = text;
+      return node;
+    }
+
+    // --- Construcción inicial de la escena SVG ---
+    function initializeScene() {
+      createAtmosphereParticles();
+      createIngressParticles();
+      createBubbleParticles();
+      createHplusParticles();
+      createCarbonateParticles();
+      createFish();
+      updateVisualIndicators(state.values);
+      renderScene(0);
+    }
+
+    function createAtmosphereParticles() {
+      for (let index = 0; index < 20; index += 1) {
+        const group = createSvgElement("g");
+        const circle = createSvgElement("circle", {
+          r: 15,
+          fill: "rgba(235, 247, 255, 0.18)",
+          stroke: "rgba(255, 255, 255, 0.28)",
+          "stroke-width": "1.2"
+        });
+        const text = createTextNode("CO₂", {
+          "text-anchor": "middle",
+          "font-size": "10",
+          "font-weight": "700",
+          fill: "#eff9ff",
+          y: "4"
+        });
+        group.append(circle, text);
+        dom.atmosphereParticles.appendChild(group);
+        particleStore.atmosphere.push({
+          node: group,
+          x: 70 + (index % 5) * 165 + Math.random() * 36,
+          y: 42 + Math.floor(index / 5) * 24 + Math.random() * 22,
+          drift: 6 + Math.random() * 12,
+          phase: Math.random() * Math.PI * 2,
+          amplitude: 4 + Math.random() * 5
+        });
+      }
+    }
+
+    function createIngressParticles() {
+      for (let index = 0; index < 16; index += 1) {
+        const group = createSvgElement("g");
+        const circle = createSvgElement("circle", {
+          r: 12,
+          fill: "rgba(233, 246, 255, 0.14)",
+          stroke: "rgba(214, 241, 255, 0.44)",
+          "stroke-width": "1.2"
+        });
+        const text = createTextNode("CO₂", {
+          "text-anchor": "middle",
+          "font-size": "8",
+          "font-weight": "700",
+          fill: "#eff9ff",
+          y: "3"
+        });
+        group.append(circle, text);
+        dom.ingressParticles.appendChild(group);
+        particleStore.ingress.push({
+          node: group,
+          x: 120 + Math.random() * 710,
+          phase: Math.random(),
+          speed: 0.05 + Math.random() * 0.08,
+          sway: 10 + Math.random() * 16
+        });
+      }
+    }
+
+    function createBubbleParticles() {
+      for (let index = 0; index < 18; index += 1) {
+        const bubble = createSvgElement("circle", {
+          r: (3 + Math.random() * 5).toFixed(1),
+          fill: "rgba(205, 238, 255, 0.18)",
+          stroke: "rgba(223, 246, 255, 0.3)",
+          "stroke-width": "1"
+        });
+        dom.bubbleParticles.appendChild(bubble);
+        particleStore.bubbles.push({
+          node: bubble,
+          x: 60 + Math.random() * 840,
+          speed: 0.12 + Math.random() * 0.12,
+          amplitude: 4 + Math.random() * 10,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function createHplusParticles() {
+      for (let index = 0; index < 24; index += 1) {
+        const group = createSvgElement("g");
+        const circle = createSvgElement("circle", {
+          r: 10,
+          fill: "rgba(255, 144, 112, 0.2)",
+          stroke: "rgba(255, 187, 167, 0.55)",
+          "stroke-width": "1.1"
+        });
+        const text = createTextNode("H+", {
+          "text-anchor": "middle",
+          "font-size": "7.5",
+          "font-weight": "700",
+          fill: "#ffe6df",
+          y: "2.8"
+        });
+        group.append(circle, text);
+        dom.hplusParticles.appendChild(group);
+        particleStore.hplus.push({
+          node: group,
+          x: 110 + Math.random() * 250,
+          y: 210 + Math.random() * 150,
+          phase: Math.random() * Math.PI * 2,
+          amplitude: 8 + Math.random() * 12
+        });
+      }
+    }
+
+    function createCarbonateParticles() {
+      for (let index = 0; index < 20; index += 1) {
+        const group = createSvgElement("g");
+        const box = createSvgElement("rect", {
+          x: "-16",
+          y: "-12",
+          width: "32",
+          height: "24",
+          rx: "10",
+          fill: "rgba(100, 224, 255, 0.18)",
+          stroke: "rgba(145, 238, 255, 0.5)",
+          "stroke-width": "1.1"
+        });
+        const text = createTextNode("CO₃²⁻", {
+          "text-anchor": "middle",
+          "font-size": "7.5",
+          "font-weight": "700",
+          fill: "#dffbff",
+          y: "2.4"
+        });
+        group.append(box, text);
+        dom.carbonateParticles.appendChild(group);
+        particleStore.carbonate.push({
+          node: group,
+          x: 520 + Math.random() * 300,
+          y: 230 + Math.random() * 130,
+          amplitude: 6 + Math.random() * 10,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function createFish() {
+      const fishDefinitions = [
+        [150, 296, 1.0, "#f7cf76"],
+        [250, 260, 0.9, "#7de2ff"],
+        [342, 240, 1.12, "#ffe8a3"],
+        [700, 278, 1.0, "#8fd8ff"],
+        [760, 312, 1.12, "#f3c06d"],
+        [620, 256, 0.82, "#bcefff"],
+        [535, 228, 0.94, "#ffdca0"],
+        [188, 332, 0.78, "#95eddf"],
+        [818, 242, 0.9, "#ffd8b8"],
+        [690, 352, 0.74, "#81ccff"],
+        [290, 214, 0.7, "#ffd2a4"],
+        [440, 288, 0.86, "#98ebf5"]
+      ];
+
+      fishDefinitions.forEach(([x, y, scale, color], index) => {
+        const fish = createSvgElement("use", {
+          href: "#fishSymbol",
+          transform: "translate(" + x + " " + y + ") scale(" + scale + ") translate(-32 -16)"
+        });
+        fish.style.color = color;
+        dom.biodiversityGroup.appendChild(fish);
+        particleStore.fish.push({
+          node: fish,
+          x,
+          y,
+          scale,
+          color,
+          direction: index % 3 === 0 ? -1 : 1,
+          amplitude: 5 + Math.random() * 8,
+          phase: Math.random() * Math.PI * 2
+        });
+      });
+    }
+
+    // --- Interacción y simulación principal ---
+    function selectScenario(name) {
+      if (state.running) {
+        return;
+      }
+
+      const scenario = scenarios[name];
+      state.selectedScenario = name;
+
+      dom.scenarioButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.scenario === name);
+      });
+
+      dom.selectedScenarioLabel.textContent = scenario.label;
+      dom.scenarioTitle.textContent = scenario.label;
+      dom.scenarioDescription.textContent = scenario.description;
+      dom.trajectoryLabel.innerHTML = "Presente &rarr; " + scenario.label;
+      dom.timelineFutureLabel.textContent = scenario.label;
+    }
+
+    function updateStatus(mode) {
+      dom.statusPill.classList.remove("simulating", "finished");
+
+      if (mode === "simulating") {
+        dom.statusPill.classList.add("simulating");
+        dom.statusText.textContent = "Simulando";
+        return;
+      }
+
+      if (mode === "finished") {
+        dom.statusPill.classList.add("finished");
+        dom.statusText.textContent = "Simulación finalizada";
+        return;
+      }
+
+      dom.statusText.textContent = "Listo";
+    }
+
+    function resetToBaseState() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+      }
+
+      state.rafId = null;
+      state.running = false;
+      state.progress = 0;
+      state.startTime = null;
+      state.values = { ...baseState };
+      dom.app.classList.remove("simulating");
+
+      dom.scenarioButtons.forEach((button) => {
+        button.disabled = false;
+      });
+      dom.runButton.disabled = false;
+
+      updateStatus("ready");
+      dom.progressFill.style.width = "0%";
+      dom.conclusionText.textContent = "El arrecife parte de un estado funcional y bien estructurado. Corre una simulación para observar la evolución hasta el futuro elegido.";
+      dom.processNote.textContent = "El sistema parte de un océano superficial con pH cercano a 8.1, abundante carbonato y un arrecife capaz de sostener alta calcificación y biodiversidad.";
+      dom.summaryNote.textContent = "En el estado base, la disponibilidad de carbonato favorece la calcificación y sostiene un arrecife colorido, estructurado y lleno de vida.";
+
+      updateVisualIndicators(state.values);
+      renderScene(performance.now());
+    }
+
+    function runSimulation() {
+      if (state.running) {
+        return;
+      }
+
+      if (!state.selectedScenario) {
+        selectScenario("realista");
+      }
+
+      const scenario = scenarios[state.selectedScenario];
+
+      resetToBaseState();
+      state.running = true;
+      state.startTime = null;
+      updateStatus("simulating");
+      dom.app.classList.add("simulating");
+
+      dom.scenarioButtons.forEach((button) => {
+        button.disabled = true;
+      });
+      dom.runButton.disabled = true;
+
+      dom.conclusionText.textContent = "Simulación en curso: el sistema se desplaza gradualmente desde el presente hacia " + scenario.label.toLowerCase() + ".";
+      dom.processNote.textContent = "Comienza el incremento de CO₂ atmosférico. El flujo hacia el océano se intensifica y la química del carbono empieza a desplazarse.";
+      state.rafId = requestAnimationFrame(animationLoop);
+    }
+
+    function finishSimulation() {
+      state.running = false;
+      state.rafId = null;
+      updateStatus("finished");
+      dom.app.classList.remove("simulating");
+
+      dom.scenarioButtons.forEach((button) => {
+        button.disabled = false;
+      });
+      dom.runButton.disabled = false;
+
+      const scenario = scenarios[state.selectedScenario];
+      dom.conclusionText.textContent = scenario.conclusion;
+      dom.summaryNote.textContent = buildSummaryText(state.values, true);
+      dom.processNote.textContent = buildProcessNote(state.progress, state.values, true);
+    }
+
+    function animationLoop(timestamp) {
+      if (!state.startTime) {
+        state.startTime = timestamp;
+      }
+
+      const scenario = scenarios[state.selectedScenario];
+      const linearProgress = clamp((timestamp - state.startTime) / scenario.duration, 0, 1);
+      const easedProgress = easeInOutCubic(linearProgress);
+
+      state.progress = linearProgress;
+      state.values = interpolateState(scenario.target, easedProgress);
+      updateVisualIndicators(state.values);
+      renderScene(timestamp);
+
+      if (linearProgress < 1) {
+        state.rafId = requestAnimationFrame(animationLoop);
+      } else {
+        state.values = { ...scenario.target };
+        state.progress = 1;
+        updateVisualIndicators(state.values);
+        renderScene(timestamp);
+        finishSimulation();
+      }
+    }
+
+    // --- Indicadores didácticos de la interfaz ---
+    function updateVisualIndicators(values) {
+      const co2Ratio = clamp((values.co2 - 380) / 360, 0, 1);
+      const phRatio = clamp((values.ph - 7.65) / 0.55, 0, 1);
+      const carbonateRatio = clamp(values.carbonate / 100, 0, 1);
+      const calcificationRatio = clamp(values.calcification / 100, 0, 1);
+      const reefRatio = clamp(values.reefHealth / 100, 0, 1);
+      const biodiversityRatio = clamp(values.biodiversity / 100, 0, 1);
+
+      dom.metricCo2.textContent = Math.round(values.co2) + " ppm";
+      dom.metricPh.textContent = values.ph.toFixed(2);
+      dom.metricCarbonate.textContent = formatPercent(values.carbonate);
+      dom.metricCalcification.textContent = formatPercent(values.calcification);
+      dom.metricReef.textContent = formatPercent(values.reefHealth);
+      dom.metricBiodiversity.textContent = formatPercent(values.biodiversity);
+
+      dom.fillCo2.style.width = co2Ratio * 100 + "%";
+      dom.fillPh.style.width = phRatio * 100 + "%";
+      dom.fillCarbonate.style.width = carbonateRatio * 100 + "%";
+      dom.fillCalcification.style.width = calcificationRatio * 100 + "%";
+      dom.fillReef.style.width = reefRatio * 100 + "%";
+      dom.fillBiodiversity.style.width = biodiversityRatio * 100 + "%";
+
+      dom.fillCo2.style.background = "linear-gradient(90deg, #8fe8ff, " + mixColor("#ffd889", "#ff7f68", co2Ratio) + ")";
+      dom.fillPh.style.background = "linear-gradient(90deg, " + mixColor("#ff906d", "#79e0fb", phRatio) + ", #7de4f7)";
+      dom.fillCarbonate.style.background = "linear-gradient(90deg, #ff8f7b, " + mixColor("#5ecbf9", "#82f6e0", carbonateRatio) + ")";
+      dom.fillCalcification.style.background = "linear-gradient(90deg, #ff8f7b, " + mixColor("#63c5f4", "#88f3c5", calcificationRatio) + ")";
+      dom.fillReef.style.background = "linear-gradient(90deg, #ff8f7b, " + mixColor("#6ec7f7", "#73efc8", reefRatio) + ")";
+      dom.fillBiodiversity.style.background = "linear-gradient(90deg, #ff9c7f, " + mixColor("#66c0f6", "#83efc7", biodiversityRatio) + ")";
+
+      dom.progressFill.style.width = state.progress * 100 + "%";
+      dom.processNote.textContent = buildProcessNote(state.progress, values, false);
+      dom.summaryNote.textContent = buildSummaryText(values, false);
+    }
+
+    function buildProcessNote(progress, values, finished) {
+      if (finished) {
+        return "La simulación alcanzó el futuro seleccionado. Ahora se aprecia el balance final entre acidificación, pérdida de carbonato y deterioro ecológico del arrecife.";
+      }
+
+      if (progress < 0.16) {
+        return "Más CO₂ aparece en la atmósfera y comienza a entrar al océano. La disolución inicial prepara la formación de ácido carbónico.";
+      }
+
+      if (progress < 0.38) {
+        return "El CO₂ disuelto se transforma en ácido carbónico y aumenta H+. El pH desciende de manera gradual en la columna de agua.";
+      }
+
+      if (progress < 0.62) {
+        return "El exceso de H+ consume parte del CO₃²⁻ disponible. Se reduce la materia prima química necesaria para precipitar CaCO₃.";
+      }
+
+      if (progress < 0.86) {
+        return "La calcificación cae a " + formatPercent(values.calcification) + " y el coral empieza a perder color y complejidad estructural. La fauna asociada se hace menos abundante.";
+      }
+
+      return "Cerca del futuro elegido, la salud del arrecife baja a " + formatPercent(values.reefHealth) + " y la biodiversidad visible se reduce a " + formatPercent(values.biodiversity) + ".";
+    }
+
+    function buildSummaryText(values, finished) {
+      if (finished && state.selectedScenario) {
+        return "Resultado final en " + scenarios[state.selectedScenario].label.toLowerCase() + ": pH " + values.ph.toFixed(2) + ", carbonato en " + formatPercent(values.carbonate) + " y calcificación en " + formatPercent(values.calcification) + ".";
+      }
+
+      if (!state.running && state.progress === 0) {
+        return "En el estado base, la disponibilidad de carbonato favorece la calcificación y sostiene un arrecife colorido, estructurado y lleno de vida.";
+      }
+
+      return "Lectura instantánea: CO₂ en " + Math.round(values.co2) + " ppm, pH " + values.ph.toFixed(2) + " y salud del arrecife en " + formatPercent(values.reefHealth) + ".";
+    }
+
+    // --- Render progresivo de química, coral y biodiversidad ---
+    function renderScene(timestamp) {
+      const values = state.values;
+      const scenario = state.selectedScenario ? scenarios[state.selectedScenario] : null;
+      const scenarioIntensity = scenario ? scenario.intensity : 0;
+      const acidSeverity = clamp((baseState.ph - values.ph) / (baseState.ph - scenarios.pesimista.target.ph), 0, 1);
+      const carbonateLoss = 1 - clamp(values.carbonate / 100, 0, 1);
+      const reefLoss = 1 - clamp(values.reefHealth / 100, 0, 1);
+      const biodiversityLoss = 1 - clamp(values.biodiversity / 100, 0, 1);
+
+      updateAtmosphereParticles(timestamp, values.co2, scenarioIntensity);
+      updateIngressParticles(timestamp, state.progress, scenarioIntensity);
+      updateBubbleParticles(timestamp);
+      updateChemicalParticles(timestamp, acidSeverity, carbonateLoss);
+      updateCoral(timestamp, reefLoss, carbonateLoss);
+      updateFish(timestamp, biodiversityLoss);
+      updateEnvironment(acidSeverity, reefLoss, scenarioIntensity);
+    }
+
+    function updateAtmosphereParticles(timestamp, co2, scenarioIntensity) {
+      const density = clamp((co2 - 400) / 320, 0, 1);
+
+      particleStore.atmosphere.forEach((particle, index) => {
+        const angle = timestamp * 0.0004 + particle.phase;
+        const x = particle.x + Math.sin(angle) * particle.drift;
+        const y = particle.y + Math.cos(angle * 1.2) * particle.amplitude;
+        const opacity = clamp(0.18 + density * 0.72 - index * 0.024 + scenarioIntensity * 0.08, 0.08, 0.9);
+        const scale = 0.9 + density * 0.22;
+        particle.node.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") scale(" + scale.toFixed(2) + ")");
+        particle.node.setAttribute("opacity", opacity.toFixed(3));
+      });
+    }
+
+    function updateIngressParticles(timestamp, progress, scenarioIntensity) {
+      particleStore.ingress.forEach((particle, index) => {
+        const local = (timestamp * particle.speed * 0.001 + particle.phase + index * 0.09) % 1;
+        const travel = state.running ? local : progress * 0.08;
+        const y = lerp(94, 242, travel);
+        const x = particle.x + Math.sin(timestamp * 0.0012 + particle.phase * 6) * particle.sway;
+        const opacity = state.running
+          ? clamp(0.15 + scenarioIntensity * 0.4 + progress * 0.28 - Math.abs(0.5 - local) * 0.34, 0, 0.85)
+          : 0.08;
+        const scale = 0.86 + scenarioIntensity * 0.28 + progress * 0.1;
+        particle.node.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") scale(" + scale.toFixed(2) + ")");
+        particle.node.setAttribute("opacity", opacity.toFixed(3));
+      });
+    }
+
+    function updateBubbleParticles(timestamp) {
+      particleStore.bubbles.forEach((bubble, index) => {
+        const rise = (timestamp * bubble.speed * 0.08 + index * 20) % 220;
+        const y = 420 - rise;
+        const x = bubble.x + Math.sin(timestamp * 0.0012 + bubble.phase) * bubble.amplitude;
+        bubble.node.setAttribute("cx", x.toFixed(2));
+        bubble.node.setAttribute("cy", y.toFixed(2));
+        bubble.node.setAttribute("opacity", clamp(0.12 + (1 - rise / 220) * 0.25, 0.08, 0.3).toFixed(3));
+      });
+    }
+
+    function updateChemicalParticles(timestamp, acidSeverity, carbonateLoss) {
+      particleStore.hplus.forEach((particle, index) => {
+        const x = particle.x + Math.sin(timestamp * 0.0015 + particle.phase + index * 0.2) * particle.amplitude;
+        const y = particle.y + Math.cos(timestamp * 0.0018 + particle.phase) * (particle.amplitude * 0.6);
+        const opacity = clamp(0.05 + acidSeverity * 0.88 - index * 0.016 + state.progress * 0.12, 0, 0.9);
+        const scale = 0.72 + acidSeverity * 0.54;
+        particle.node.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") scale(" + scale.toFixed(2) + ")");
+        particle.node.setAttribute("opacity", opacity.toFixed(3));
+      });
+
+      particleStore.carbonate.forEach((particle, index) => {
+        const x = particle.x + Math.sin(timestamp * 0.0012 + particle.phase + index * 0.15) * particle.amplitude;
+        const y = particle.y + Math.cos(timestamp * 0.0011 + particle.phase) * (particle.amplitude * 0.55);
+        const opacity = clamp(0.2 + (1 - carbonateLoss) * 0.75 - index * 0.018, 0.04, 0.9);
+        const scale = 1 - carbonateLoss * 0.3;
+        particle.node.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") scale(" + scale.toFixed(2) + ")");
+        particle.node.setAttribute("opacity", opacity.toFixed(3));
+      });
+    }
+
+    function updateCoral(timestamp, reefLoss, carbonateLoss) {
+      const coralColor = mixColor("#f26d6a", "#e9e4dc", clamp(reefLoss * 1.08, 0, 1));
+      const baseColor = mixColor("#cf6e65", "#d4ccc3", clamp((reefLoss + carbonateLoss) * 0.72, 0, 1));
+      const accentColor = mixColor("#f29a84", "#ddd4ca", clamp(reefLoss * 0.92, 0, 1));
+      const fanColor = mixColor("#ff9d84", "#e7e0d6", clamp((reefLoss + carbonateLoss * 0.35), 0, 1));
+      const ridgeColor = mixColor("#ffd6c4", "#d8d0c7", clamp(reefLoss * 0.95, 0, 1));
+      const edgeColor = mixColor("#b8565d", "#cbc2ba", clamp(reefLoss * 0.96, 0, 1));
+      const fanEdgeColor = mixColor("#cd6b69", "#d2c8bf", clamp(reefLoss * 0.9, 0, 1));
+      const laceFanColor = mixColor("#ef7a67", "#d8d1ca", clamp(reefLoss * 0.94, 0, 1));
+      const brainColor = mixColor("#d99f4a", "#d8cfc1", clamp((reefLoss + carbonateLoss * 0.25), 0, 1));
+      const brainGrooveColor = mixColor("#8c6332", "#bcb4ab", clamp(reefLoss * 0.9, 0, 1));
+      const tubeColor = mixColor("#c395dc", "#d8d0cb", clamp((reefLoss + carbonateLoss * 0.3), 0, 1));
+      const tubeRimColor = mixColor("#f4ecf8", "#d9d0c8", clamp(reefLoss * 0.88, 0, 1));
+      const shadowScale = 1 - reefLoss * 0.16;
+      const reefScaleY = 1 - reefLoss * 0.22;
+      const damageOpacity = clamp(reefLoss * 1.15 - 0.18, 0, 0.95);
+
+      dom.reefBase.setAttribute("fill", baseColor);
+      dom.reefBaseShade.setAttribute("opacity", clamp(0.6 - reefLoss * 0.28, 0.22, 0.6).toFixed(3));
+      dom.reefShadow.setAttribute("transform", "translate(425 438) scale(" + shadowScale.toFixed(2) + " 1) translate(-425 -438)");
+      dom.polypGroup.setAttribute("opacity", clamp(1 - reefLoss * 1.25, 0.08, 1).toFixed(3));
+      dom.reefFragments.setAttribute("opacity", damageOpacity.toFixed(3));
+
+      dom.reefBaseAccents.forEach((accent, index) => {
+        accent.setAttribute("fill", accentColor);
+        accent.setAttribute("opacity", clamp(0.72 - reefLoss * 0.38 - index * 0.04, 0.16, 0.74).toFixed(3));
+      });
+
+      dom.reefRidges.forEach((ridge, index) => {
+        ridge.setAttribute("stroke", ridgeColor);
+        ridge.setAttribute("opacity", clamp(0.26 - reefLoss * 0.14 - index * 0.03, 0.05, 0.28).toFixed(3));
+      });
+
+      dom.laceFanBranches.forEach((branch, index) => {
+        const opacity = clamp(0.62 - reefLoss * 0.32 - index * 0.02, 0.12, 0.66);
+        branch.setAttribute("stroke", laceFanColor);
+        branch.setAttribute("opacity", opacity.toFixed(3));
+      });
+
+      dom.brainCoralMass.setAttribute("fill", brainColor);
+      dom.brainCoralMass.setAttribute("opacity", clamp(0.86 - reefLoss * 0.24, 0.22, 0.88).toFixed(3));
+      dom.brainGrooves.forEach((groove, index) => {
+        groove.setAttribute("stroke", brainGrooveColor);
+        groove.setAttribute("opacity", clamp(0.5 - reefLoss * 0.16 - index * 0.014, 0.14, 0.52).toFixed(3));
+      });
+
+      dom.tubeCoralBodies.forEach((tube, index) => {
+        tube.setAttribute("fill", tubeColor);
+        tube.setAttribute("opacity", clamp(0.82 - reefLoss * 0.28 - index * 0.03, 0.18, 0.84).toFixed(3));
+      });
+
+      dom.tubeCoralRims.forEach((rim, index) => {
+        const isInner = index % 2 === 1;
+        rim.setAttribute("fill", isInner ? mixColor("#78599a", "#bdb5ad", clamp(reefLoss * 0.86, 0, 1)) : tubeRimColor);
+        rim.setAttribute("opacity", clamp((isInner ? 0.42 : 0.64) - reefLoss * 0.18, 0.12, isInner ? 0.44 : 0.66).toFixed(3));
+      });
+
+      dom.reefFans.forEach((fan, index) => {
+        const fanScale = 1 - reefLoss * (0.1 + index * 0.03);
+        const fanRotate = Math.sin(timestamp * 0.00055 + index * 0.8) * 0.9;
+        const fanAnchorX = Number(fan.dataset.anchorX || 470);
+        const fanAnchorY = Number(fan.dataset.anchorY || 438);
+        fan.setAttribute("fill", fanColor);
+        fan.setAttribute("stroke", fanEdgeColor);
+        fan.setAttribute("stroke-width", (2.2 - index * 0.2).toFixed(2));
+        fan.setAttribute("opacity", clamp(0.52 - reefLoss * 0.3 - index * 0.04, 0.12, 0.55).toFixed(3));
+        fan.setAttribute(
+          "transform",
+          "translate(" + fanAnchorX + " " + fanAnchorY + ") rotate(" + fanRotate.toFixed(2) + ") scale(" + fanScale.toFixed(2) + " " + fanScale.toFixed(2) + ") translate(" + (-fanAnchorX) + " " + (-fanAnchorY) + ")"
+        );
+      });
+
+      dom.reefBranches.forEach((branch, index) => {
+        const wobble = Math.sin(timestamp * 0.0007 + index * 0.72) * 0.9;
+        const scaleX = 1 - reefLoss * (0.08 + index * 0.008);
+        const scaleY = reefScaleY - index * 0.01;
+        const anchorX = Number(branch.dataset.anchorX || 460);
+        const anchorY = Number(branch.dataset.anchorY || 430);
+        branch.setAttribute("fill", coralColor);
+        branch.setAttribute("stroke", edgeColor);
+        branch.setAttribute("stroke-width", (2.6 - Math.min(index, 4) * 0.15).toFixed(2));
+        branch.setAttribute("opacity", clamp(1 - reefLoss * 0.18 + index * 0.02, 0.56, 1).toFixed(3));
+        branch.setAttribute(
+          "transform",
+          "translate(" + anchorX + " " + anchorY + ") rotate(" + wobble.toFixed(2) + ") scale(" + scaleX.toFixed(2) + " " + scaleY.toFixed(2) + ") translate(" + (-anchorX) + " " + (-anchorY) + ")"
+        );
+      });
+
+      dom.coralTextureDots.forEach((dot, index) => {
+        const opacity = clamp(0.72 - reefLoss * 0.34 - index * 0.022, 0.1, 0.74);
+        dot.setAttribute("fill", accentColor);
+        dot.setAttribute("opacity", opacity.toFixed(3));
+      });
+
+      dom.polypNodes.forEach((polyp, index) => {
+        const opacity = clamp(0.92 - reefLoss * 1.02 - index * 0.012, 0.06, 0.95);
+        polyp.setAttribute("fill", mixColor("#ffd6c2", "#ddd5cd", clamp(reefLoss * 0.9, 0, 1)));
+        polyp.setAttribute("opacity", opacity.toFixed(3));
+      });
+
+      dom.smallOrganisms.forEach((organism, index) => {
+        const opacity = clamp(0.9 - reefLoss * 0.9 - index * 0.04, 0.06, 0.88);
+        organism.setAttribute("opacity", opacity.toFixed(3));
+      });
+    }
+
+    function updateFish(timestamp, biodiversityLoss) {
+      particleStore.fish.forEach((fish, index) => {
+        const visibility = clamp(1 - biodiversityLoss * 1.2 - index * 0.05, 0.02, 1);
+        const driftX = Math.sin(timestamp * 0.0011 + fish.phase) * fish.amplitude;
+        const driftY = Math.cos(timestamp * 0.0014 + fish.phase) * (fish.amplitude * 0.38);
+        const scaleX = fish.direction === -1 ? -fish.scale : fish.scale;
+        const faded = mixColor(fish.color, "#dbe8ef", biodiversityLoss * 0.85);
+        fish.node.setAttribute("transform", "translate(" + (fish.x + driftX).toFixed(2) + " " + (fish.y + driftY).toFixed(2) + ") scale(" + scaleX.toFixed(2) + " " + fish.scale.toFixed(2) + ") translate(-32 -16)");
+        fish.node.setAttribute("opacity", visibility.toFixed(3));
+        fish.node.style.color = faded;
+      });
+    }
+
+    function updateEnvironment(acidSeverity, reefLoss, scenarioIntensity) {
+      const overlayColor = mixColor("#021221", "#12283a", clamp(acidSeverity * 0.6 + scenarioIntensity * 0.2, 0, 1));
+      dom.acidOverlay.setAttribute("fill", overlayColor);
+      dom.acidOverlay.setAttribute("opacity", (0.04 + reefLoss * 0.22).toFixed(3));
+      dom.waterBloom.setAttribute("opacity", clamp(0.3 - acidSeverity * 0.14, 0.12, 0.32).toFixed(3));
+      dom.depthMist.setAttribute("opacity", clamp(0.18 + acidSeverity * 0.16 + scenarioIntensity * 0.04, 0.18, 0.4).toFixed(3));
+      dom.distantReef.setAttribute("opacity", clamp(0.24 + (1 - reefLoss) * 0.06, 0.18, 0.32).toFixed(3));
+      dom.foregroundHaze.setAttribute("opacity", clamp(0.16 + scenarioIntensity * 0.05, 0.14, 0.24).toFixed(3));
+      dom.sceneCard.style.boxShadow = "0 24px 60px rgba(2, 8, 19, " + (0.32 + reefLoss * 0.08).toFixed(2) + ")";
+    }
+
+    function stepSimulationBy(ms) {
+      const scenarioName = state.selectedScenario || "realista";
+      const scenario = scenarios[scenarioName];
+
+      if (!state.running) {
+        renderScene(performance.now() + ms);
+        return;
+      }
+
+      const currentElapsed = state.progress * scenario.duration;
+      const nextProgress = clamp((currentElapsed + ms) / scenario.duration, 0, 1);
+      const easedProgress = easeInOutCubic(nextProgress);
+
+      state.progress = nextProgress;
+      state.values = interpolateState(scenario.target, easedProgress);
+      updateVisualIndicators(state.values);
+      renderScene(performance.now() + ms);
+
+      if (nextProgress >= 1) {
+        finishSimulation();
+      }
+    }
+
+    function renderGameToText() {
+      const payload = {
+        selectedScenario: state.selectedScenario,
+        running: state.running,
+        status: dom.statusText.textContent,
+        progress: Number(state.progress.toFixed(3)),
+        values: {
+          co2: Math.round(state.values.co2),
+          ph: Number(state.values.ph.toFixed(2)),
+          carbonate: Math.round(state.values.carbonate),
+          calcification: Math.round(state.values.calcification),
+          reefHealth: Math.round(state.values.reefHealth),
+          biodiversity: Math.round(state.values.biodiversity)
+        },
+        scene: {
+          coordinateSystem: "SVG 960x560, origen en esquina superior izquierda, eje y hacia abajo",
+          trajectory: dom.trajectoryLabel.textContent,
+          note: dom.processNote.textContent
+        }
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    dom.scenarioButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectScenario(button.dataset.scenario);
+      });
+    });
+
+    dom.runButton.addEventListener("click", runSimulation);
+    dom.resetButton.addEventListener("click", resetToBaseState);
+
+    window.render_game_to_text = renderGameToText;
+    window.advanceTime = async (ms) => {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      stepSimulationBy(ms);
+    };
+    window.selectScenarioByName = selectScenario;
+    window.runCoralSimulation = runSimulation;
+    window.resetCoralSimulation = resetToBaseState;
+
+    initializeScene();
+  </script>
+</body>
+</html>
